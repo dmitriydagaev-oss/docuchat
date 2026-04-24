@@ -11,14 +11,16 @@ const fastify = Fastify({
 
 fastify.register(healthRoutes);
 
-// Telegram webhook is optional — bot won't start without a token
+let initBot;
 if (config.TELEGRAM_BOT_TOKEN) {
   const { telegramRoutes } = await import('./routes/telegram.js');
+  ({ initBot } = await import('./bot.js'));
   fastify.register(telegramRoutes);
 }
 
 const start = async () => {
   try {
+    if (initBot) await initBot();
     await fastify.listen({ port: config.PORT, host: config.HOST });
   } catch (err) {
     fastify.log.error(err);

@@ -21,6 +21,13 @@ if (!config.TELEGRAM_BOT_TOKEN) {
 
 export const bot = new Bot(config.TELEGRAM_BOT_TOKEN);
 
+let initialized = false;
+export async function initBot() {
+  if (initialized) return;
+  await bot.init();
+  initialized = true;
+}
+
 const SUPPORTED_MIME = new Set([
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
