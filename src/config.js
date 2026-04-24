@@ -5,11 +5,23 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(3000),
   HOST: z.string().default('0.0.0.0'),
+
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
+
   TELEGRAM_BOT_TOKEN: z.string().default(''),
+  TELEGRAM_WEBHOOK_SECRET: z.string().default(''),
+  TELEGRAM_WEBHOOK_PATH: z.string().default('/telegram/webhook'),
+  PUBLIC_WEBHOOK_URL: z.string().default(''),
+
   GEMINI_API_KEY: z.string().default(''),
+  GEMINI_CHAT_MODEL: z.string().default('gemini-2.0-flash'),
+  GEMINI_EMBEDDING_MODEL: z.string().default('text-embedding-004'),
+
   UPLOAD_DIR: z.string().default('uploads'),
+  CHUNK_SIZE: z.coerce.number().default(2000),
+  CHUNK_OVERLAP: z.coerce.number().default(300),
+  TOP_K: z.coerce.number().default(5),
 });
 
 const result = schema.safeParse(process.env);
