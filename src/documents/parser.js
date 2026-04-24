@@ -3,9 +3,9 @@ import { readFile } from 'fs/promises';
 import { extname } from 'path';
 import mammoth from 'mammoth';
 
-// pdf-parse uses CJS internals; import lib directly to avoid test-file side effects
+// pdf-parse v2 is CJS; load via createRequire for ESM compatibility
 const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse/lib/pdf-parse.js');
+const pdfParse = require('pdf-parse');
 
 const PDF_MIME = 'application/pdf';
 const DOCX_MIME =
