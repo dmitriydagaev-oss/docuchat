@@ -5,11 +5,11 @@ AI-ассистент по документам через Telegram. Загру�
 ## Стек
 
 - Node.js 20, Fastify, JavaScript ES Modules
-- PostgreSQL 16 + pgvector (векторный поиск)
+- PostgreSQL 16 + pgvector (косинусный поиск, vector(256))
 - Drizzle ORM
 - Redis + BullMQ (очередь обработки)
 - grammy (Telegram Bot API)
-- Google Gemini API (embeddings + chat)
+- Yandex Cloud Foundation Models (YandexGPT + embeddings)
 - pdf-parse, mammoth (парсинг документов)
 - Docker Compose
 
@@ -24,26 +24,34 @@ cp .env.example .env
 ### 2. Заполни .env
 
 Обязательные поля:
+
 ```
-TELEGRAM_BOT_TOKEN=  # получи у @BotFather
-GEMINI_API_KEY=      # console.cloud.google.com → Gemini API
-PUBLIC_WEBHOOK_URL=  # публичный URL твоего сервера (ngrok и т.п.)
+TELEGRAM_BOT_TOKEN=   # получи у @BotFather
+YANDEX_API_KEY=       # API-ключ сервисного аккаунта Yandex Cloud
+YANDEX_FOLDER_ID=     # ID каталога Yandex Cloud (console.yandex.cloud → каталог → Overview)
+PUBLIC_WEBHOOK_URL=   # публичный URL сервера (ngrok и т.п.)
 ```
 
 Необязательные (есть дефолты):
+
 ```
-TELEGRAM_WEBHOOK_SECRET=any-random-string  # для защиты webhook
+YANDEX_CHAT_MODEL=yandexgpt-lite          # или yandexgpt
+YANDEX_EMBEDDING_MODEL=text-search-doc    # embedding модель (256 измерений)
+TELEGRAM_WEBHOOK_SECRET=any-random-string # рекомендую для защиты webhook
 ```
+
+#### Как получить YANDEX_API_KEY и YANDEX_FOLDER_ID
+
+1. Зайди в [console.yandex.cloud](https://console.yandex.cloud)
+2. Создай сервисный аккаунт: IAM → Сервисные аккаунты → Создать
+3. Назначь роль: `ai.languageModels.user`
+4. Создай API-ключ для этого аккаунта: Сервисные аккаунты → аккаунт → API-ключи → Создать
+5. `YANDEX_FOLDER_ID` — ID каталога на странице Overview выбранного каталога
 
 ### 3. Подними Postgres + Redis
 
 ```bash
 docker compose up -d
-```
-
-Подождать healthcheck:
-```bash
-docker compose ps
 ```
 
 ### 4. Примени миграции
@@ -52,14 +60,22 @@ docker compose ps
 npm run db:migrate
 ```
 
-Это создаст таблицы `users`, `documents`, `chunks` и включит pgvector.
+Создаёт таблицы `users`, `documents`, `chunks` с `vector(256)` и включает pgvector.
+
+> **После смены провайдера с Gemini на Yandex:** если ранее уже запускал миграции с `vector(768)`,
+> нужно пересоздать БД:
+> ```bash
+> docker compose down -v
+> docker compose up -d
+> npm run db:migrate
+> ```
 
 ### 5. Запусти сервер
 
 ```bash
 npm run dev        # с авто-перезагрузкой
 # или
-npm start          # production
+npm start
 ```
 
 ### 6. Запусти worker (отдельный терминал)
@@ -70,16 +86,12 @@ npm run worker
 
 ### 7. Установи Telegram webhook
 
-```bash
-npm run telegram:set-webhook
-```
-
-Требует заполненных `TELEGRAM_BOT_TOKEN` и `PUBLIC_WEBHOOK_URL` в `.env`.
-
 Для локальной разработки используй [ngrok](https://ngrok.com):
+
 ```bash
 ngrok http 3000
-# затем вставь https://xxxx.ngrok.io в PUBLIC_WEBHOOK_URL
+# скопируй https://xxxx.ngrok.io → вставь в PUBLIC_WEBHOOK_URL в .env
+npm run telegram:set-webhook
 ```
 
 ## Проверка
@@ -92,11 +104,11 @@ curl http://localhost:3000/health
 ## MVP flow
 
 1. Пользователь отправляет PDF/DOCX в Telegram
-2. Бот скачивает файл → создаёт запись в `documents` → ставит задачу в очередь
-3. Worker подхватывает задачу → парсит документ → нарезает на чанки → создаёт embeddings через Gemini → сохраняет в `chunks` (pgvector)
-4. Статус документа становится `ready`
+2. Бот скачивает файл → создаёт запись в `documents` → ставит задачу в BullMQ
+3. Worker: парсит документ → нарезает на чанки → Yandex embeddings → сохраняет в `chunks` (pgvector, 256 измерений)
+4. Статус документа → `ready`
 5. Пользователь задаёт вопрос текстом
-6. Бот делает embedding вопроса → ищет похожие чанки через cosine distance → отправляет контекст + вопрос в Gemini → возвращает ответ с источниками
+6. Бот: embedding вопроса → cosine search в pgvector → контекст + вопрос → YandexGPT → ответ с источниками
 
 ## Скрипты
 

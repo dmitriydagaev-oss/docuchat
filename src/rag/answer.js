@@ -1,5 +1,5 @@
 import { findSimilarChunks } from './search.js';
-import { generateAnswer } from '../llm/gemini.js';
+import { generateAnswer } from '../llm/yandex.js';
 
 export async function answerQuestion({ userId, documentId, question }) {
   const rows = await findSimilarChunks({ userId, documentId, question });

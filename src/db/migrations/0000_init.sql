@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS chunks (
   user_id UUID NOT NULL REFERENCES users(id),
   chunk_index INTEGER NOT NULL,
   content TEXT NOT NULL,
-  embedding vector(768) NOT NULL,
+  embedding vector(256) NOT NULL,
   metadata JSONB,
   created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );

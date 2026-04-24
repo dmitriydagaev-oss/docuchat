@@ -14,9 +14,10 @@ const schema = z.object({
   TELEGRAM_WEBHOOK_PATH: z.string().default('/telegram/webhook'),
   PUBLIC_WEBHOOK_URL: z.string().default(''),
 
-  GEMINI_API_KEY: z.string().default(''),
-  GEMINI_CHAT_MODEL: z.string().default('gemini-2.0-flash'),
-  GEMINI_EMBEDDING_MODEL: z.string().default('text-embedding-004'),
+  YANDEX_API_KEY: z.string().default(''),
+  YANDEX_FOLDER_ID: z.string().default(''),
+  YANDEX_CHAT_MODEL: z.string().default('yandexgpt-lite'),
+  YANDEX_EMBEDDING_MODEL: z.string().default('text-search-doc'),
 
   UPLOAD_DIR: z.string().default('uploads'),
   CHUNK_SIZE: z.coerce.number().default(2000),

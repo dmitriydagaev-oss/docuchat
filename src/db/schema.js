@@ -3,7 +3,7 @@ import { customType } from 'drizzle-orm/pg-core';
 
 const vector = customType({
   dataType(config) {
-    return `vector(${config?.dimensions ?? 768})`;
+    return `vector(${config?.dimensions ?? 256})`;
   },
   toDriver(value) {
     return `[${value.join(',')}]`;
@@ -52,7 +52,7 @@ export const chunks = pgTable('chunks', {
     .notNull(),
   chunkIndex: integer('chunk_index').notNull(),
   content: text('content').notNull(),
-  embedding: vector('embedding', { dimensions: 768 }).notNull(),
+  embedding: vector('embedding', { dimensions: 256 }).notNull(),
   metadata: jsonb('metadata'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

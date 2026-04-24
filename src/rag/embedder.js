@@ -1,1 +1,1 @@
-export { generateEmbedding } from '../llm/gemini.js';
+export { generateEmbedding } from '../llm/yandex.js';
